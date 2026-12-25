@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Role × surface wheel — ORCA</title>
+<meta name="claude:search" content="A minimal radial diagram on white: twelve ORCA product surfaces around a wheel, with one concentric ring for each of five persona roles — CFO, AR manager, specialist, admin and partner. A solid arc means the role opens that surface, a filled dot marks the screen the role lands on first, and a gap means the role never goes there. Hovering a role or a surface highlights its ring or its column. A polar version of a role-by-surface access matrix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#16181D;
+  --mu:#6B7280;
+  --faint:#A8ADB7;
+  --hair:#EAEBEE;
+  --hair2:#D8DAE0;
+  --acc:#354BB8;
+  --acc-t:rgba(53,75,184,.06);
+  --f:"Manrope",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#fff}
+body{margin:0;color:var(--ink);font-family:var(--f);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  min-height:100vh;display:grid;place-items:center;padding:clamp(12px,3vw,40px)}
+.stage{width:100%;max-width:1080px;overflow-x:auto;scrollbar-width:none}
+.stage::-webkit-scrollbar{display:none}
+svg.wheel{display:block;width:100%;min-width:720px;height:auto}
+svg.wheel text{transition:opacity .16s ease,fill .16s ease}
+svg.wheel path,svg.wheel circle,svg.wheel line{transition:opacity .16s ease}
+.hit{fill:transparent;cursor:default}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <svg class="wheel" id="wheel" viewBox="0 0 1120 800" role="img" aria-labelledby="wt">
+    <title id="wt">Twelve ORCA surfaces around a wheel, one concentric ring per role. A solid arc means the role opens that surface; a filled dot means the role lands there; a gap means never.</title>
+  </svg>
+</div>
+
+<script>
+(function(){
+  var CX=560, CY=374, SLOT=26, START=24, N=12;
+  var HUB=94, R=[126,164,202,240,278], RIM=300, LAB=324;
+  var ROLES=['CFO','AR Manager','Specialist','Admin','Partner'];
+  // L = lands here, O = opens when the work calls for it, - = never
+  var S=[
+    ['Overview','The Bridge',          'L--O-'],
+    ['Working Capital Health','',       'O--O-'],
+    ['Cash Flow Forecast','',           'O--O-'],
+    ['Queue','',                        '-LOO-'],
+    ['Approvals','',                    '-OOO-'],
+    ['Promises','',                     '-OOO-'],
+    ['Cash Application','',             '-OLO-'],
+    ['Collections · Invoices','',       '-OOO-'],
+    ['Disputes','',                     'OOOO-'],
+    ['Tenant Admin','',                 '---L-'],
+    ['Playbooks Studio','',             '-O-O-'],
+    ['Audit & Exceptions','',           'OOOOO']
+  ];
+
+  var NS='http://www.w3.org/2000/svg';
+  var svg=document.getElementById('wheel');
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function add(e){svg.appendChild(e);return e;}
+  function P(r,a){var t=a*Math.PI/180;return [CX+r*Math.sin(t), CY-r*Math.cos(t)];}
+  function f(p){return p[0].toFixed(2)+' '+p[1].toFixed(2);}
+  function arc(r,a0,a1){
+    var big=(a1-a0)>180?1:0;
+    return 'M'+f(P(r,a0))+'A'+r+' '+r+' 0 '+big+' 1 '+f(P(r,a1));
+  }
+  function wedge(r0,r1,a0,a1){
+    var big=(a1-a0)>180?1:0;
+    return 'M'+f(P(r0,a0))+'L'+f(P(r1,a0))+'A'+r1+' '+r1+' 0 '+big+' 1 '+f(P(r1,a1))
+         + 'L'+f(P(r0,a1))+'A'+r0+' '+r0+' 0 '+big+' 0 '+f(P(r0,a0))+'Z';
+  }
+  function txt(x,y,s,o){
+    var e=el('text',{x:x.toFixed(1),y:y.toFixed(1),'font-family':'var(--f)'});
+    for(var k in (o||{})) e.setAttribute(k,o[k]);
+    e.textContent=s; return add(e);
+  }
+  var A0=START, A1=START+N*SLOT;     // 24 .. 336 — a 48° gap at the top holds the role names
+  var PAD=2.2;
+  var arcs=[], marks=[], labels=[], roleLabels=[];
+
+  // --- a faint column behind each role's landing surface -------------------
+  for(var i=0;i<N;i++){
+    if(S[i][2].indexOf('L')<0) continue;
+    add(el('path',{d:wedge(HUB+6,RIM-14,START+i*SLOT+1,START+(i+1)*SLOT-1),fill:'var(--acc-t)'}));
+  }
+
+  // --- the polar grid ------------------------------------------------------
+  for(var i=0;i<=N;i++){
+    var a=START+i*SLOT;
+    add(el('line',{x1:P(HUB+6,a)[0],y1:P(HUB+6,a)[1],x2:P(RIM-14,a)[0],y2:P(RIM-14,a)[1],
+      stroke:'var(--hair)','stroke-width':1}));
+    add(el('line',{x1:P(RIM+8,a)[0],y1:P(RIM+8,a)[1],x2:P(366,a)[0],y2:P(366,a)[1],
+      stroke:'var(--hair2)','stroke-width':1,'stroke-dasharray':'2 6','stroke-linecap':'round',opacity:.8}));
+  }
+
+  // --- one ring per role ---------------------------------------------------
+  R.forEach(function(r,ri){
+    add(el('path',{d:arc(r,A0,A1),fill:'none',stroke:'var(--hair2)','stroke-width':1.2,
+      'stroke-dasharray':'1 4','stroke-linecap':'round'}));
+    for(var i=0;i<N;i++){
+      var c=S[i][2][ri];
+      if(c==='-') continue;
+      var s=START+i*SLOT+PAD, e=START+(i+1)*SLOT-PAD, land=(c==='L');
+      var a=add(el('path',{d:arc(r,s,e),fill:'none',stroke:'var(--acc)',
+        'stroke-width':land?6.5:3,opacity:land?1:.42,'stroke-linecap':'round'}));
+      arcs.push({e:a,ri:ri,i:i,base:land?1:.42});
+      if(land){
+        var p=P(r,START+i*SLOT+SLOT/2);
+        var h=add(el('circle',{cx:p[0],cy:p[1],r:10,fill:'#fff'}));
+        var d=add(el('circle',{cx:p[0],cy:p[1],r:6.2,fill:'var(--acc)'}));
+        marks.push({e:h,ri:ri,i:i,base:1}); marks.push({e:d,ri:ri,i:i,base:1});
+      }
+    }
+  });
+
+  // --- the five personas, named in the break in their own ring -------------
+  R.forEach(function(r,ri){
+    var t=txt(CX,CY-r+6,ROLES[ri],{'text-anchor':'middle','font-size':16,'font-weight':700,
+      'letter-spacing':'-.01em',fill:'var(--ink)',stroke:'#fff','stroke-width':8,
+      'stroke-linejoin':'round','paint-order':'stroke'});
+    roleLabels.push([t]);
+    var hit=add(el('rect',{x:CX-88,y:CY-r-15,width:176,height:30,'class':'hit',rx:8}));
+    hit.addEventListener('mouseenter',function(){hi(ri,-1);});
+    hit.addEventListener('mouseleave',clear);
+  });
+
+  // --- hub -----------------------------------------------------------------
+  add(el('circle',{cx:CX,cy:CY,r:HUB,fill:'#fff',stroke:'var(--hair)','stroke-width':1}));
+  txt(CX,CY-2,'ORCA',{'text-anchor':'middle','font-size':30,'font-weight':700,'letter-spacing':'-.02em',fill:'var(--ink)'});
+  txt(CX,CY+22,'one platform',{'text-anchor':'middle','font-size':12.5,'font-weight':500,fill:'var(--mu)','letter-spacing':'.01em'});
+
+  // --- the twelve surfaces around the rim ----------------------------------
+  for(var i=0;i<N;i++){
+    var m=START+i*SLOT+SLOT/2, sn=Math.sin(m*Math.PI/180);
+    var anchor = sn>0.2 ? 'start' : (sn<-0.2 ? 'end' : 'middle');
+    var lands = S[i][2].indexOf('L')>=0;
+    var b=P(RIM,m);
+    var bc=add(el('circle',{cx:b[0],cy:b[1],r:lands?5:3.4,fill:lands?'var(--acc)':'#fff',
+      stroke:lands?'var(--acc)':'var(--hair2)','stroke-width':1.2}));
+    var p=P(LAB,m), dx = anchor==='start'?8:(anchor==='end'?-8:0);
+    var nm=txt(p[0]+dx,p[1]+(anchor==='middle'?16:5),S[i][0],{'text-anchor':anchor,
+      'font-size':14,'font-weight':lands?600:500,fill:'var(--ink)','letter-spacing':'-.005em'});
+    labels[i]=[bc,nm];
+    if(S[i][1]) labels[i].push(txt(p[0]+dx,p[1]+(anchor==='middle'?33:22),S[i][1],{'text-anchor':anchor,
+      'font-size':11.5,'font-weight':500,fill:'var(--faint)'}));
+  }
+
+  // --- hover: a persona's whole ring, or one surface's column --------------
+  var focus=add(el('path',{d:'',fill:'var(--acc-t)',stroke:'var(--acc)','stroke-width':1,
+    'stroke-dasharray':'3 4',opacity:0,'pointer-events':'none'}));
+  function hi(ri,si){
+    arcs.concat(marks).forEach(function(o){
+      var on = (ri>=0 && o.ri===ri) || (si>=0 && o.i===si);
+      o.e.setAttribute('opacity', on ? (o.base<1?.7:1) : .08);
+    });
+    labels.forEach(function(g,i){
+      var on = si<0 ? (ri<0 || S[i][2][ri]!=='-') : (i===si);
+      g.forEach(function(t){ t.setAttribute('opacity', on?1:.18); });
+    });
+    roleLabels.forEach(function(g,k){
+      var on = si>=0 ? S[si][2][k]!=='-' : k===ri;
+      g.forEach(function(t){ t.setAttribute('opacity', on?1:.22); });
+    });
+    if(si>=0){ focus.setAttribute('d', wedge(HUB+6,RIM-14,START+si*SLOT+1,START+(si+1)*SLOT-1));
+               focus.setAttribute('opacity',1); } else focus.setAttribute('opacity',0);
+  }
+  function clear(){
+    arcs.concat(marks).forEach(function(o){ o.e.setAttribute('opacity',o.base); });
+    labels.forEach(function(g){ g.forEach(function(t){ t.setAttribute('opacity',1); }); });
+    roleLabels.forEach(function(g){ g.forEach(function(t){ t.setAttribute('opacity',1); }); });
+    focus.setAttribute('opacity',0);
+  }
+  for(var i=0;i<N;i++){(function(i){
+    var h=add(el('path',{d:wedge(HUB,430,START+i*SLOT,START+(i+1)*SLOT),'class':'hit'}));
+    h.addEventListener('mouseenter',function(){hi(-1,i);});
+    h.addEventListener('mouseleave',clear);
+  })(i);}
+})();
+</script>
+</body>
+</html>
